@@ -1,0 +1,23 @@
+[voice-agent]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi==0.109.0",
+    "uvicorn[standard]==0.27.0",
+    "python-multipart==0.0.6",
+    "websockets==12.0",
+    "openai-whisper==20231117",
+    "google-generativeai==0.3.2",
+    "chromadb==0.4.22",
+    "sentence-transformers==2.2.2",
+    "TTS==0.21.2",
+    "sqlalchemy==2.0.25",
+    "psycopg2-binary==2.9.9",
+    "redis==5.0.1",
+    "python-jose[cryptography]==3.3.0",
+    "passlib[bcrypt]==1.7.4",
+    "python-dotenv==1.0.0",
+]
