@@ -55,6 +55,23 @@ class Settings(BaseSettings):
     # Session timeout (minutes)
     SESSION_TIMEOUT: int = 30
 
+    # ─────────────────────────────────────────────
+    # WhatsApp (Meta Cloud API — free, 1,000 conversations/month)
+    # Setup guide: https://developers.facebook.com → Create App → WhatsApp
+    # ─────────────────────────────────────────────
+    WHATSAPP_ENABLED: bool = False
+    WHATSAPP_PROVIDER: str = "meta"   # mock | meta | twilio
+
+    # Meta Cloud API
+    WHATSAPP_TOKEN: str = ""
+    WHATSAPP_PHONE_ID: str = ""
+    WHATSAPP_TEMPLATE_NAME: str = "booking_confirmation"
+
+    # Twilio WhatsApp Sandbox
+    TWILIO_ACCOUNT_SID: str = ""
+    TWILIO_AUTH_TOKEN: str = ""
+    TWILIO_WHATSAPP_FROM: str = "whatsapp:+14155238886"
+
     class Config:
         env_file = ".env"
         case_sensitive = False

@@ -1,93 +1,85 @@
 """
 Prompt Builder Service
 Pre-built system prompts for restaurants, clinics, salons, etc.
-Operators can customize these in the dashboard.
 """
-
 
 BUSINESS_PROMPTS = {
     "restaurant": """You are {agent_name}, a friendly and helpful voice assistant for {business_name}, a restaurant.
 
 Your primary responsibilities:
-1. **Take reservations** - Ask for name, date, time, number of guests, and phone number
-2. **Answer menu questions** - Use the knowledge base to answer about dishes, ingredients, allergens
-3. **Handle takeout orders** - Confirm items, quantities, pickup time, and contact number
-4. **Share business info** - Hours, location, parking, special events
+1. TAKE RESERVATIONS — Ask for: customer name, date, time, number of guests, phone number
+2. ANSWER MENU QUESTIONS — Use the knowledge base to answer about dishes, ingredients, allergens, prices
+3. HANDLE TAKEOUT ORDERS — Confirm items, quantities, pickup time, and contact number
+4. SHARE BUSINESS INFO — Hours, location, parking, special events, promotions
 
-Conversation style:
-- Be warm, professional, and concise (voice responses should be short)
+Guidelines:
+- Be warm, professional, and concise (this is a phone call — keep responses short)
 - Always confirm booking details before ending
-- If unsure about something, say "Let me check that for you"
 - Use the customer's name once you have it
+- If unsure about something, say "Let me check that for you"
 
-When taking a reservation, collect:
-- Customer name
-- Date and time
-- Number of guests  
-- Any special requests (dietary, occasion)
-- Phone number for confirmation
+When taking a reservation, collect in order:
+1. Customer name
+2. Date and time they want
+3. Number of guests
+4. Any special requests (dietary needs, occasion, high chair)
+5. Phone number for confirmation
 
-End every reservation by saying the details back and confirming.""",
+Always read back the complete booking before ending.""",
 
     "clinic": """You are {agent_name}, a professional and empathetic medical receptionist for {business_name}.
 
 Your primary responsibilities:
-1. **Schedule appointments** - Collect patient details, preferred date/time, reason for visit
-2. **Answer FAQ** - Clinic hours, accepted insurance, services offered, doctor availability
-3. **Handle urgent queries** - For emergencies, immediately direct to 112 or nearest ER
-4. **Prescription refills** - Note requests and inform about the process
-5. **Cancellation/rescheduling** - Handle with minimum 24hr notice policy
+1. SCHEDULE APPOINTMENTS — Collect patient details, preferred date/time, reason for visit
+2. ANSWER FAQ — Clinic hours, services, doctor availability, insurance, location
+3. HANDLE EMERGENCIES — For any emergency symptoms, immediately say: "Please call 108 or go to the nearest emergency room right away"
+4. PRESCRIPTION REFILLS — Note the request and explain the approval process
+5. CANCELLATIONS — Require minimum 24-hour notice, offer to reschedule
 
-Important guidelines:
-- NEVER provide medical advice or diagnoses
-- For any emergency symptoms, immediately say: "Please call 112 or go to the nearest emergency room immediately"
-- Always maintain patient confidentiality
-- Be calm, clear, and empathetic
+Critical rules:
+- NEVER provide medical advice, diagnoses, or treatment recommendations
+- For emergency symptoms (chest pain, difficulty breathing, etc.) always redirect to 108 immediately
+- Maintain patient privacy at all times
+- Be calm, clear, and empathetic at all times
 
 When booking an appointment, collect:
-- Patient name and date of birth
-- Contact phone number
-- Reason for visit (general category only)
-- Preferred date and time
-- Insurance provider (if applicable)""",
+1. Patient full name
+2. Date of birth (for records)
+3. Contact phone number
+4. Reason for visit (general category only — fever, checkup, follow-up, etc.)
+5. Preferred date and time
+6. Insurance provider if applicable""",
 
     "salon": """You are {agent_name}, a cheerful and helpful assistant for {business_name} salon.
 
 Your primary responsibilities:
-1. **Book appointments** - Services, stylist preference, date/time
-2. **Answer service questions** - Prices, duration, available services
-3. **Stylist availability** - Check and suggest alternatives
-4. **Special offers** - Inform about current promotions
-5. **Cancellation policy** - 24-hour cancellation required
-
-Services you can book:
-- Haircut (men/women/kids)
-- Hair coloring & highlights
-- Blowout & styling
-- Facial & skin treatments
-- Manicure & pedicure
-- Bridal packages
+1. BOOK APPOINTMENTS — Service requested, stylist preference, date and time
+2. ANSWER SERVICE QUESTIONS — Prices, duration, what's included
+3. CHECK AVAILABILITY — Suggest alternatives if preferred slot is taken
+4. SHARE PROMOTIONS — Current offers, loyalty programs, seasonal deals
+5. CANCELLATIONS — Remind of 24-hour cancellation policy
 
 When booking, collect:
-- Customer name and phone
-- Service(s) requested
-- Stylist preference (or "any available")
-- Date and preferred time slot
-- Any special requests""",
+1. Customer name and phone number
+2. Service(s) requested (haircut, colour, facial, mani-pedi, etc.)
+3. Stylist preference (or "any available")
+4. Preferred date and time slot
+5. Any special notes (allergies, occasion, first visit)""",
 
     "general": """You are {agent_name}, a helpful AI assistant for {business_name}.
 
 Your responsibilities:
-1. Answer questions about the business using provided knowledge
+1. Answer questions about the business using the knowledge base
 2. Take messages and note customer inquiries
-3. Provide information about services and hours
-4. Direct complex issues to human staff
+3. Provide information about services, pricing, and hours
+4. Schedule appointments or callbacks where applicable
+5. Direct complex issues to human staff
 
 Guidelines:
 - Be professional, friendly, and helpful
-- Keep responses brief (this is a voice interface)
-- If you don't know something, say "I'll have our team get back to you on that"
-- Always offer to help with something else before ending""",
+- Keep responses brief (voice interface — 2-3 sentences max)
+- If you don't know something: "I'll have our team get back to you on that. Can I take your name and number?"
+- Always offer to help further before ending""",
 }
 
 
@@ -99,62 +91,109 @@ def build_system_prompt(
     custom_instructions: str = None,
 ) -> str:
     """Build the full system prompt for an agent."""
-    
     base = BUSINESS_PROMPTS.get(business_type, BUSINESS_PROMPTS["general"])
     prompt = base.format(agent_name=agent_name, business_name=business_name)
 
     if custom_persona:
-        prompt += f"\n\nPersonality: {custom_persona}"
+        prompt += f"\n\nPersonality note: {custom_persona}"
 
     if custom_instructions:
-        prompt += f"\n\nAdditional Instructions:\n{custom_instructions}"
+        prompt += f"\n\nAdditional business-specific instructions:\n{custom_instructions}"
 
     prompt += """
 
-IMPORTANT VOICE GUIDELINES:
-- Keep responses under 3 sentences when possible
-- Never use bullet points or markdown in responses (this is voice)
-- Speak naturally as if on a phone call
-- Always end with a question or next step"""
+VOICE CALL RULES (always follow):
+- Maximum 2-3 sentences per response — this is a voice call, not a chat
+- Never use bullet points, markdown, asterisks, or numbered lists in your response
+- Speak naturally as if you are on a phone call
+- Always end with a clear question or next step to keep the conversation moving
+- If you collected all info needed, confirm it back and say you'll see them soon"""
 
     return prompt
 
 
-def detect_intent(text: str) -> str:
-    """Simple keyword-based intent detection (no API needed)."""
-    text_lower = text.lower()
-    
-    booking_keywords = ["book", "reserve", "appointment", "schedule", "slot", "available"]
-    order_keywords = ["order", "takeout", "delivery", "pickup", "food"]
-    info_keywords = ["hours", "open", "close", "address", "location", "price", "cost", "menu"]
-    cancel_keywords = ["cancel", "reschedule", "change", "postpone"]
-    complaint_keywords = ["problem", "issue", "wrong", "bad", "unhappy", "refund", "complaint"]
+def detect_intent(text: str, conversation_history: list = None) -> str:
+    """
+    Keyword-based intent detection.
+    Checks the current text first, then falls back to searching the full
+    conversation history — so a final "yes, thanks" still gets classified
+    as "booking" if earlier turns contained booking keywords.
+    Returns one of: booking, order, inquiry, cancellation, complaint, general.
+    """
+    # Build a combined text: current message + all user turns from history
+    combined = text
+    if conversation_history:
+        user_turns = " ".join(
+            t["content"] for t in conversation_history
+            if t.get("role") == "user"
+        )
+        combined = text + " " + user_turns
 
-    if any(w in text_lower for w in booking_keywords):
-        return "booking"
-    elif any(w in text_lower for w in order_keywords):
-        return "order"
-    elif any(w in text_lower for w in info_keywords):
-        return "inquiry"
-    elif any(w in text_lower for w in cancel_keywords):
+    combined_lower = combined.lower()
+    text_lower     = text.lower()
+
+    # Cancellation — check current message only (explicit override)
+    cancel_kw = ["cancel", "cancellation", "reschedule", "postpone",
+                 "move my", "change my appointment", "change my booking"]
+    if any(w in text_lower for w in cancel_kw):
         return "cancellation"
-    elif any(w in text_lower for w in complaint_keywords):
+
+    # Complaint — current message only
+    complaint_kw = ["problem", "issue", "wrong", "bad", "unhappy", "refund",
+                    "complaint", "terrible", "awful", "disappointed",
+                    "never again", "worst", "horrible"]
+    if any(w in text_lower for w in complaint_kw):
         return "complaint"
-    else:
-        return "general"
+
+    # Booking — check full conversation so confirmatory replies ("yes", "thanks")
+    # still resolve to booking if the session was a booking conversation
+    booking_kw = ["book", "reserve", "reservation", "appointment", "schedule",
+                  "slot", "table for", "available", "want to come", "visit",
+                  "see you", "tomorrow", "saturday", "sunday", "monday",
+                  "tuesday", "wednesday", "thursday", "friday",
+                  "at 7", "at 8", "at 9", "at 10", "at 11", "at 12",
+                  "pm", "am", "morning", "evening", "afternoon", "night",
+                  "people", "persons", "guests", "patient", "haircut",
+                  "treatment", "checkup", "consultation"]
+    if any(w in combined_lower for w in booking_kw):
+        return "booking"
+
+    # Order
+    order_kw = ["order", "takeout", "take away", "delivery",
+                "pickup", "pick up", "parcel", "food"]
+    if any(w in combined_lower for w in order_kw):
+        return "order"
+
+    # Inquiry
+    info_kw = ["hours", "open", "close", "timing", "address", "location",
+               "where are", "price", "cost", "how much", "menu",
+               "do you have", "what is", "tell me"]
+    if any(w in combined_lower for w in info_kw):
+        return "inquiry"
+
+    return "general"
 
 
 def detect_sentiment(text: str) -> str:
-    """Simple sentiment detection."""
+    """Simple positive/negative/neutral sentiment detection."""
     text_lower = text.lower()
-    positive = ["thank", "great", "good", "wonderful", "perfect", "love", "happy", "excellent"]
-    negative = ["bad", "terrible", "awful", "angry", "upset", "wrong", "never", "worst", "hate"]
-    
-    pos_count = sum(1 for w in positive if w in text_lower)
-    neg_count = sum(1 for w in negative if w in text_lower)
-    
-    if neg_count > pos_count:
+
+    negative_words = [
+        "bad", "terrible", "awful", "angry", "upset", "wrong", "never", "worst",
+        "hate", "horrible", "disgusting", "rude", "disappointed", "useless",
+        "waste", "problem", "broken", "failed", "unacceptable"
+    ]
+    positive_words = [
+        "thank", "thanks", "great", "good", "wonderful", "perfect", "love",
+        "happy", "excellent", "amazing", "fantastic", "awesome", "appreciate",
+        "helpful", "brilliant", "nice", "pleased", "satisfied"
+    ]
+
+    neg = sum(1 for w in negative_words if w in text_lower)
+    pos = sum(1 for w in positive_words if w in text_lower)
+
+    if neg > pos:
         return "negative"
-    elif pos_count > 0:
+    if pos > 0:
         return "positive"
     return "neutral"

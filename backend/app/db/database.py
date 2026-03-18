@@ -19,7 +19,7 @@ class Base(DeclarativeBase):
 
 async def init_db():
     """Create all tables."""
-    from app.models import company, agent, call_log
+    from app.models.company import Company, Agent, CallLog
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
